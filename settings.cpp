@@ -25,6 +25,8 @@ settings::settings()
     mPlayerSmoothing = true;
     mStarSmoothing = true;
 
+    mVsync = true;
+
     mAttractors = 50;
     mParticles = 3000;
 

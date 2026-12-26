@@ -18,6 +18,8 @@ class settings
     bool mPlayerSmoothing;
     bool mStarSmoothing;
 
+    bool mVsync;
+
     int mAttractors;
     int mParticles;
     int mGridPasses;

@@ -136,7 +136,7 @@ static void OGLCreate()
     // Do stuff with the context here if needed...
     createOffscreens();
 
-    if (!SDL_GL_SetSwapInterval(0)) {
+    if (!SDL_GL_SetSwapInterval(settings::get().mVsync ? 1 : 0)) {
         printf("SDL_GL_SetSwapInterval failed: %s\n", SDL_GetError());
     }
 
