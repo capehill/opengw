@@ -6,6 +6,9 @@
 #include "scene.hpp"
 
 #include <cstdio>
+#include <string>
+
+#include <SDL3/SDL.h>
 
 extern std::unique_ptr<scene> oglScene;
 extern vector::pen defaultFontPen;
@@ -281,13 +284,19 @@ void highscore::drawTable()
     }
 }
 
+static std::string getScoresPath()
+{
+    const char* base = SDL_GetBasePath();
+    return std::string(base ? base : "") + "scores.sav";
+}
+
 void highscore::load()
 {
-    FILE* pFile;
-    pFile = fopen("scores.sav", "rb");
+    const std::string path = getScoresPath();
+    FILE* pFile = fopen(path.c_str(), "rb");
     if (pFile) {
         size_t ret = fread(mEntries, 1, sizeof(mEntries), pFile);
-        if (ret <= 0) {
+        if (ret != sizeof(mEntries)) {
             printf("fread() returned %zu\n", ret);
         }
         fclose(pFile);
@@ -296,13 +305,20 @@ void highscore::load()
 
 void highscore::save()
 {
-    FILE* pFile;
-    pFile = fopen("scores.sav", "wb");
-    if (pFile) {
-        size_t ret = fwrite(mEntries, 1, sizeof(mEntries), pFile);
-        if (ret <= 0) {
-            printf("fwrite() returned %zu\n", ret);
-        }
-        fclose(pFile);
+    const std::string path = getScoresPath();
+
+    FILE* pFile = fopen(path.c_str(), "wb");
+
+    if (!pFile) {
+        printf("Failed to open %s for writing\n", path.c_str());
+        return;
+    }
+
+    size_t ret = fwrite(mEntries, 1, sizeof(mEntries), pFile);
+    if (ret != sizeof(mEntries)) {
+        printf("fwrite() returned %zu\n", ret);
+    }
+    if (fclose(pFile)) {
+        printf("Failed to close %s\n", path.c_str());
     }
 }

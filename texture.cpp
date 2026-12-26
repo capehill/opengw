@@ -1,7 +1,10 @@
 #include "texture.hpp"
 #include "lodepng.h"
 
+#include <SDL3/SDL.h>
 #include <SDL3/SDL_opengl.h>
+
+#include <string>
 
 texture::texture(void)
 {
@@ -19,14 +22,17 @@ void texture::load(const char* filename)
 {
     mLoaded = true;
 
+    const char* base = SDL_GetBasePath();
+    const std::string path = std::string(base ? base : "") + filename;
+
     // Load file and decode image.
     static std::vector<unsigned char> image;
 
-    unsigned error = lodepng::decode(image, mWidth, mHeight, filename);
+    unsigned error = lodepng::decode(image, mWidth, mHeight, path.c_str());
 
     // If there's an error, display it.
     if (error != 0) {
-        printf("texture::load(%s) error: %s\n", filename, lodepng_error_text(error));
+        printf("texture::load(%s) error: %s\n", path.c_str(), lodepng_error_text(error));
         return;
     }
 

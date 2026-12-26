@@ -1,6 +1,7 @@
 #include "sound.hpp"
 
 #include <cstdio>
+#include <string>
 
 constexpr std::size_t NUM_TRACKS = 200;
 
@@ -124,8 +125,11 @@ void sound::loadTrack(const char* file, std::size_t track, float volume, bool lo
     Uint8* srcData = nullptr;
     Uint32 srcLen = 0;
 
+    const char* base = SDL_GetBasePath();
+    const std::string path = std::string(base ? base : "") + file;
+
     // Load the sound file and convert it to 16-bit stereo at 44Hz
-    if (!SDL_LoadWAV(file, &wave, &srcData, &srcLen)) {
+    if (!SDL_LoadWAV(path.c_str(), &wave, &srcData, &srcLen)) {
         printf("Failed loading audio track %zu: %s\n", track, SDL_GetError());
         return;
     }
