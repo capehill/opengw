@@ -4,6 +4,16 @@
 #include <cstdio>
 #include <string>
 
+namespace {
+struct StreamLock {
+    explicit StreamLock(SDL_AudioStream* s) : stream(s) { SDL_LockAudioStream(stream); }
+    ~StreamLock() { SDL_UnlockAudioStream(stream); }
+    StreamLock(const StreamLock&) = delete;
+    StreamLock& operator=(const StreamLock&) = delete;
+    SDL_AudioStream* stream;
+};
+}
+
 constexpr std::size_t NUM_TRACKS = 200;
 
 sound::sound()
@@ -184,18 +194,25 @@ void sound::playTrack(std::size_t track)
     if (mTracks[track].data.empty()) {
         return;
     }
+
+    const StreamLock lock { stream };
+
     mTracks[track].pos = 0;
     mTracks[track].playing = true;
 }
 
 void sound::stopTrack(std::size_t track)
 {
+    const StreamLock lock { stream };
+
     mTracks[track].pos = 0;
     mTracks[track].playing = false;
 }
 
 void sound::stopAllTracks()
 {
+    const StreamLock lock { stream };
+
     for (auto& track: mTracks) {
         track.pos = 0;
         track.playing = false;
@@ -204,6 +221,8 @@ void sound::stopAllTracks()
 
 void sound::stopAllTracksBut(std::size_t track)
 {
+    const StreamLock lock { stream };
+
     for (std::size_t i = 0; i < NUM_TRACKS; i++) {
         if (i != track) {
             mTracks[i].pos = 0;
@@ -214,16 +233,22 @@ void sound::stopAllTracksBut(std::size_t track)
 
 void sound::pauseTrack(std::size_t track)
 {
+    const StreamLock lock { stream };
+
     mTracks[track].paused = true;
 }
 
 void sound::unpauseTrack(std::size_t track)
 {
+    const StreamLock lock { stream };
+
     mTracks[track].paused = false;
 }
 
 void sound::pauseAllTracks()
 {
+    const StreamLock lock { stream };
+
     for (auto& track: mTracks) {
         track.paused = true;
     }
@@ -231,6 +256,8 @@ void sound::pauseAllTracks()
 
 void sound::pauseAllTracksBut(std::size_t track)
 {
+    const StreamLock lock { stream };
+
     for (std::size_t i = 0; i < NUM_TRACKS; i++) {
         if (i != track) {
             mTracks[i].paused = true;
@@ -240,6 +267,8 @@ void sound::pauseAllTracksBut(std::size_t track)
 
 void sound::unpauseAllTracks()
 {
+    const StreamLock lock { stream };
+
     for (auto& track: mTracks) {
         track.paused = false;
     }
@@ -247,11 +276,15 @@ void sound::unpauseAllTracks()
 
 void sound::setTrackSpeed(std::size_t track, double speed)
 {
+    const StreamLock lock { stream };
+
     mTracks[track].speed = speed;
 }
 
 bool sound::isTrackPlaying(std::size_t track)
 {
+    const StreamLock lock { stream };
+
     bool playing = mTracks[track].playing;
     return playing;
 }
