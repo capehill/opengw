@@ -1,5 +1,6 @@
 #include "sound.hpp"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdio>
 #include <string>
@@ -123,10 +124,13 @@ void sound::bufferCallback(void* userdata, Uint8* stream, int len)
         }
     }
 
+    constexpr auto min = -32768.0f;
+    constexpr auto max = 32767.0f;
+
     // Fill the output buffer
     for (std::size_t i = 0, b = 0; i < samplesPerChannel; i++) {
-        const Sint16 left = thisPtr->mLeftSamples[i] * max_int_val;
-        const Sint16 right = thisPtr->mRightSamples[i] * max_int_val;
+        const Sint16 left = std::clamp(thisPtr->mLeftSamples[i] * max_int_val, min, max);
+        const Sint16 right = std::clamp(thisPtr->mRightSamples[i] * max_int_val, min, max);
         buf[b++] = left;
         buf[b++] = right;
     }
