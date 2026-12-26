@@ -70,10 +70,10 @@ static bool handleEvents()
             OGLSize(e.window.data1, e.window.data2);
             break;
         case SDL_EVENT_GAMEPAD_ADDED:
-            theGame->mControls->handleGamepadAdded(e.cdevice.which);
+            theGame->mControls->handleGamepadAdded(e.gdevice.which);
             break;
         case SDL_EVENT_GAMEPAD_REMOVED:
-            theGame->mControls->handleGamepadRemoved(e.cdevice.which);
+            theGame->mControls->handleGamepadRemoved(e.gdevice.which);
             break;
         }
     }
