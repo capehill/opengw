@@ -48,9 +48,6 @@ static void createOffscreens();
 static void drawOffscreens();
 static void run();
 
-#define CONTEXT_PRIMARY 0
-#define CONTEXT_GLOW    1
-
 static int mWidth, mHeight;
 
 static Uint32 lastTime;
@@ -229,10 +226,7 @@ static void drawOffscreens()
         glEnable(GL_TEXTURE_2D);
         glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
 
-        if (game::mGameMode == game::GAMEMODE_ATTRACT || game::mGameMode == game::GAMEMODE_CREDITED)
-            glColor4f(1, 1, 1, 1);
-        else
-            glColor4f(1, 1, 1, 1);
+        glColor4f(1, 1, 1, 1);
 
         // Draw it on the screen
         glBegin(GL_QUADS);
