@@ -1,5 +1,6 @@
 #include "sound.hpp"
 
+#include <cstddef>
 #include <cstdio>
 #include <string>
 
@@ -80,12 +81,14 @@ void sound::bufferCallback(void* userdata, Uint8* stream, int len)
         if (track.playing && !track.paused) {
             const auto volume = track.vol / 2.0f / max_int_val;
 
+            const std::size_t frames = track.len / 2;
+
             for (std::size_t s = 0; s < samplesPerChannel; s++) {
                 // Stream the audio data
-                const int iPos = static_cast<int>(track.pos);
+                const auto frame = static_cast<std::size_t>(track.pos);
 
-                const float left = track.data[iPos] * volume;
-                const float right = track.data[iPos + 1] * volume;
+                const float left = track.data[2 * frame] * volume;
+                const float right = track.data[2 * frame + 1] * volume;
 
                 thisPtr->mLeftSamples[lIndex] += left;
                 thisPtr->mRightSamples[rIndex] += right;
@@ -95,11 +98,11 @@ void sound::bufferCallback(void* userdata, Uint8* stream, int len)
 
                 // Advance the track data position
 
-                track.pos += 2.0 * track.speed;
+                track.pos += track.speed;
 
-                if (track.pos >= track.len) {
+                if (track.pos >= frames) {
                     if (track.loop) {
-                        track.pos -= track.len;
+                        track.pos -= frames;
                     } else {
                         track.pos = 0;
                         track.playing = false;
