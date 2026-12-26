@@ -59,8 +59,6 @@ void sound::sdl3AudioCallback(void* userdata, SDL_AudioStream* stream, int addit
             }
             SDL_stack_free(data);
         }
-    } else {
-        fprintf(stderr, "SDL_stack_alloc() failed: %s\n", SDL_GetError());
     }
 }
 
