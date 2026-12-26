@@ -6,6 +6,7 @@
 #include "sincos.hpp"
 
 #include <SDL3/SDL_opengl.h>
+#include <cstdlib>
 
 #ifdef __APPLE__
 #include <OpenGL/glu.h>
@@ -33,13 +34,11 @@ static std::vector<ColorRGB> blurBuffer(blurBufferWidth * blurBufferHeight);
 static SDL_Window* window;
 static SDL_GLContext context;
 
-static void OGLCreate();
+static bool OGLCreate();
 static void OGLDestroy();
 static void OGLSize(int cx, int cy);
 
 std::unique_ptr<scene> oglScene;
-
-static bool oglInited = false;
 
 // our OpenGL texture handles
 static unsigned int texOffscreen;
@@ -50,8 +49,7 @@ static void run();
 
 static int mWidth, mHeight;
 
-static Uint32 lastTime;
-static Uint32 fpsTime;
+static double fpsTime;
 static int frameCount;
 static int fps;
 
@@ -84,10 +82,11 @@ static bool handleEvents()
 
 int main(int /*argc*/, char** /*argv*/)
 {
-    printf("SDL_Init\n");
+    int status = EXIT_SUCCESS;
+
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_JOYSTICK | SDL_INIT_GAMEPAD)) {
         printf("SDL_Init failed: %s\n", SDL_GetError());
-        return 0;
+        return EXIT_FAILURE;
     }
 
     Uint32 flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL;
@@ -98,34 +97,38 @@ int main(int /*argc*/, char** /*argv*/)
     window = SDL_CreateWindow("OpenGL SDL3",
                               settings::get().displayWidth, settings::get().displayHeight, flags);
 
-    if (window) {
-        srand(SDL_GetTicks());
-        make_sin_cos_tables();
-        oglScene = std::make_unique<scene>();
-
-        OGLCreate();
-        run();
-        OGLDestroy();
-
-        oglScene.reset();
-
-        SDL_DestroyWindow(window);
-    } else {
+    if (!window) {
         printf("Failed to create window: %s\n", SDL_GetError());
+        SDL_Quit();
+        return EXIT_FAILURE;
     }
 
-    printf("SDL_Quit\n");
+    srand(SDL_GetTicks());
+    make_sin_cos_tables();
+    oglScene = std::make_unique<scene>();
+
+    if (OGLCreate()) {
+        run();
+        OGLDestroy();
+    } else {
+        status = EXIT_FAILURE;
+    }
+
+    oglScene.reset();
+
+    SDL_DestroyWindow(window);
     SDL_Quit();
 
-    return 0;
+    return status;
 }
 
-static void OGLCreate()
+static bool OGLCreate()
 {
     context = SDL_GL_CreateContext(window);
 
     if (context == nullptr) {
         printf("SDL_GL_CreateContext failed: %s\n", SDL_GetError());
+        return false;
     }
 
     OGLSize(settings::get().displayWidth, settings::get().displayHeight);
@@ -141,12 +144,12 @@ static void OGLCreate()
         printf("SDL_GL_MakeCurrent failed: %s\n", SDL_GetError());
     }
 
-    oglInited = true;
+    return true;
 }
 
 static void OGLDestroy()
 {
-    oglInited = false;
+    glDeleteTextures(1, &texOffscreen);
 
     SDL_GL_MakeCurrent(nullptr, nullptr);
     SDL_GL_DestroyContext(context);
@@ -255,13 +258,11 @@ static void drawOffscreens()
     }
 }
 
-static void updateFps(Uint32 now)
+static void updateFps(double now)
 {
     ++frameCount;
 
-    lastTime = now;
-
-    if ((now - fpsTime) > 1000) {
+    if ((now - fpsTime) > 1.0) {
         fpsTime = now;
         fps = (fps + frameCount) / 2;
         frameCount = 0;
@@ -274,23 +275,21 @@ static void updateFps(Uint32 now)
 
 static void run()
 {
-    if (!oglInited)
-        return;
-
-    constexpr Uint32 logicRate = 60;
-    constexpr Uint32 logicPeriod = 1000 / logicRate;
-
-    Uint32 lastLogicUpdate = SDL_GetTicks();
+    constexpr double logicRate = 60.0;
+    const Uint64 frequency = SDL_GetPerformanceFrequency();
+    const Uint64 logicTicks = frequency / logicRate;
+    Uint64 lastLogicUpdate = SDL_GetPerformanceCounter();
 
     bool running = true;
 
     while (running) {
-        const Uint32 now = SDL_GetTicks();
+        const Uint64 now = SDL_GetPerformanceCounter();
 
-        while ((now - lastLogicUpdate) > logicPeriod) {
-            lastLogicUpdate += logicPeriod;
+        while ((now - lastLogicUpdate) >= logicTicks) {
+            lastLogicUpdate += logicTicks;
             if (!handleEvents()) {
                 running = false;
+                break;
             }
 
             oglScene->run();
@@ -299,6 +298,6 @@ static void run()
         drawOffscreens();
 
         SDL_GL_SwapWindow(window);
-        updateFps(now);
+        updateFps(now / static_cast<double>(frequency));
     }
 }
