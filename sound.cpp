@@ -44,7 +44,7 @@ sound::~sound()
     stopAllTracks();
 
     if (stream) {
-        SDL_CloseAudioDevice(SDL_GetAudioStreamDevice(stream));
+        SDL_DestroyAudioStream(stream);
     }
 }
 
