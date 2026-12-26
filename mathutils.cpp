@@ -9,8 +9,12 @@ namespace mathutils
 float wrapRadians(float radians)
 {
     radians = fmodf(radians, RADIAN);
-    if (radians < 0.0f)
+    if (radians < 0.0f) {
         radians += RADIAN;
+    }
+    if (!(radians < RADIAN)) {
+        radians = 0.0f;
+    }
     return radians;
 }
 
