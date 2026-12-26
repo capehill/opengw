@@ -178,6 +178,9 @@ void sound::stopSound()
 
 void sound::playTrack(std::size_t track)
 {
+    if (mTracks[track].data.empty()) {
+        return;
+    }
     mTracks[track].pos = 0;
     mTracks[track].playing = true;
 }
