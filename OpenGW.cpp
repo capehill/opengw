@@ -82,6 +82,12 @@ int main(int /*argc*/, char** /*argv*/)
         return EXIT_FAILURE;
     }
 
+#ifdef __amigaos4__
+    // MiniGL
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 1);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
+#endif
+
     Uint32 flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL;
     if (0) {
         flags |= SDL_WINDOW_FULLSCREEN;
