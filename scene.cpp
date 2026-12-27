@@ -23,9 +23,6 @@ std::unique_ptr<game> theGame;
 int scene::mPass;
 bool scene::mEnableGridGlow = true;
 
-void glEnable2D();
-void glDisable2D();
-
 #define VIRTUAL_SCREEN_WIDTH  800
 #define VIRTUAL_SCREEN_HEIGHT 600
 
@@ -249,7 +246,7 @@ void scene::draw(int pass)
     }
 
     if (pass == RENDERPASS_PRIMARY) {
-        glEnable2D();
+        enable2D();
 
         // Glowy blending effect
         glDisable(GL_DEPTH_TEST);
@@ -374,7 +371,7 @@ void scene::draw(int pass)
         glDisable(GL_MULTISAMPLE);
         glDisable(GL_LINE_SMOOTH);
 
-        glDisable2D();
+        disable2D();
     }
 }
 
@@ -549,7 +546,7 @@ void scene::drawScores()
     }
 }
 
-void scene::glEnable2D()
+void scene::enable2D()
 {
     int vPort[4];
     vPort[0] = VIRTUAL_SCREEN_HEIGHT;
@@ -570,7 +567,7 @@ void scene::glEnable2D()
     glLoadIdentity();
 }
 
-void scene::glDisable2D()
+void scene::disable2D()
 {
     glMatrixMode(GL_PROJECTION);
     glPopMatrix();

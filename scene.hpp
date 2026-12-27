@@ -24,8 +24,8 @@ class scene
         mAspect = w / h;
     }
 
-    void glEnable2D();
-    void glDisable2D();
+    void enable2D();
+    void disable2D();
 
     void showHighScores();
 
