@@ -5,18 +5,11 @@
 #include "blur.hpp"
 #include "sincos.hpp"
 
-#include <SDL3/SDL_opengl.h>
-#include <cstdlib>
-
-#ifdef __APPLE__
-#include <OpenGL/glu.h>
-#else
-#include <GL/glu.h>
-#endif
-
 #include <SDL3/SDL.h>
+#include <SDL3/SDL_opengl.h>
 
 #include <cstdio>
+#include <cstdlib>
 #include <memory>
 
 // declare image buffers
@@ -171,7 +164,6 @@ static void createOffscreens()
     glBindTexture(GL_TEXTURE_2D, texOffscreen);
 
     glTexImage2D(GL_TEXTURE_2D, 0, 3, blurBufferWidth, blurBufferHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, colorBits.data());
-    gluBuild2DMipmaps(GL_TEXTURE_2D, 3, blurBufferWidth, blurBufferHeight, GL_RGB, GL_UNSIGNED_BYTE, colorBits.data());
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
