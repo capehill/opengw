@@ -9,14 +9,10 @@
 
 #include <SDL3/SDL_opengl.h>
 
-#ifdef __APPLE__
-#include <OpenGL/glu.h>
-#else
-#include <GL/glu.h>
-#endif
-
+#include <cmath>
 #include <cstdio>
 #include <memory>
+#include <numbers>
 
 std::unique_ptr<game> theGame;
 
@@ -112,7 +108,10 @@ void scene::draw(int pass)
         glMatrixMode(GL_PROJECTION);
         glPushMatrix();
         glLoadIdentity();
-        gluPerspective(70, mWidth / mHeight, 0.01, 1000);
+
+        const double top = 0.01 * tan(70.0 * std::numbers::pi / 360.0);
+        const double right = top * mWidth / mHeight;
+        glFrustum(-right, right, -top, top, 0.01, 1000.0);
 
         glMatrixMode(GL_MODELVIEW);
         glPushMatrix();
