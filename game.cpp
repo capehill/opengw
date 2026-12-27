@@ -511,8 +511,9 @@ void game::run()
         }
     }
 
-    mGrid->run();
+    // Run particles first because the grid clears the attractors
     mParticles->run();
+    mGrid->run();
 }
 
 // #define GRID_GLOW // PERFORMANCE: Making the grid glow causes us to have to draw it twice, which is slower
