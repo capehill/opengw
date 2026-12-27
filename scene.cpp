@@ -84,7 +84,6 @@ scene::scene()
 scene::~scene()
 {
     printf("%s\n", __func__);
-    theGame->quitThreads();
     theGame.reset();
 }
 

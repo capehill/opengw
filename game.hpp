@@ -108,7 +108,6 @@ class game
 
     game();
     ~game();
-    void quitThreads();
 
     void run();
     void draw(int pass);

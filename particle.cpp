@@ -9,109 +9,85 @@
 #include "settings.hpp"
 #include "scene.hpp"
 
-#include <atomic>
 #include <cstdio>
-//#include <mutex>
 
 #include <SDL3/SDL_opengl.h>
-
-static SDL_Thread* mRunThread = nullptr;
-static std::atomic_bool mRunFlag { false };
-static std::atomic_bool quitFlag { false };
 
 std::vector<particle::PARTICLE> particle::mParticles;
 std::size_t particle::mIndex = 0;
 
-// static std::mutex m;
+static profiler prof("particle");
 
-static int runThread(void* /*ptr*/)
+void particle::run()
 {
-    printf("Particle thread running\n");
+    prof.start();
 
-    profiler prof("particle");
+    const auto blackHoleStart = theGame->mEnemies->getBlackHoleStart();
+    const auto blackHoleEnd = blackHoleStart + numEnemyBlackHole;
 
-    while (!quitFlag) {
-        while (!mRunFlag && !quitFlag) {
-            SDL_Delay(1);
-        }
-        mRunFlag = false;
+    for (auto& p: particle::mParticles) {
+        if (p.timeToLive > 0) {
+            // This particle is active
 
-        prof.start();
+            if (--p.timeToLive < 0) {
+                // This particle died
+                p.timeToLive = 0;
+            } else {
+                // Evaluate against attractors
+                if (p.gravity) {
+                    const Point3d speed = theGame->mAttractors->evaluateParticle(&p);
+                    p.speedX += speed.x;
+                    p.speedY += speed.y;
+                }
 
-        // TODO: fix data races
-        // std::unique_lock<std::mutex> lock(m);
-
-        const auto blackHoleStart = theGame->mEnemies->getBlackHoleStart();
-        const auto blackHoleEnd = blackHoleStart + numEnemyBlackHole;
-
-        for (auto& p: particle::mParticles) {
-            if (p.timeToLive > 0) {
-                // This particle is active
-
-                if (--p.timeToLive < 0) {
-                    // This particle died
-                    p.timeToLive = 0;
-                } else {
-                    // Evaluate against attractors
-                    if (p.gravity) {
-                        const Point3d speed = theGame->mAttractors->evaluateParticle(&p);
-                        p.speedX += speed.x;
-                        p.speedY += speed.y;
-                    }
-
-                    // Evaluate against black holes
-                    for (int j = blackHoleStart; j < blackHoleEnd; j++) {
-                        auto blackHole = static_cast<entityBlackHole*>(theGame->mEnemies->mEnemies[j]);
-                        if (blackHole->getState() == entity::ENTITY_STATE_RUNNING && blackHole->mActivated) {
-                            if (mathutils::calculate2dDistance(p.posStream[0], blackHole->getPos()) < blackHole->getRadius() * 1.01f) {
-                                // kill this particle
-                                p.timeToLive *= .7f;
-                                continue;
-                            }
+                // Evaluate against black holes
+                for (int j = blackHoleStart; j < blackHoleEnd; j++) {
+                    auto blackHole = static_cast<entityBlackHole*>(theGame->mEnemies->mEnemies[j]);
+                    if (blackHole->getState() == entity::ENTITY_STATE_RUNNING && blackHole->mActivated) {
+                        if (mathutils::calculate2dDistance(p.posStream[0], blackHole->getPos()) < blackHole->getRadius() * 1.01f) {
+                            // kill this particle
+                            p.timeToLive *= .7f;
+                            continue;
                         }
                     }
+                }
 
-                    // Add drag
-                    p.speedX *= p.drag;
-                    p.speedY *= p.drag;
+                // Add drag
+                p.speedX *= p.drag;
+                p.speedY *= p.drag;
 
-                    Point3d speedClamp(p.speedX, p.speedY, 0.0f);
-                    speedClamp = mathutils::clamp2dVector(speedClamp, 2);
-                    p.speedX = speedClamp.x;
-                    p.speedY = speedClamp.y;
+                Point3d speedClamp(p.speedX, p.speedY, 0.0f);
+                speedClamp = mathutils::clamp2dVector(speedClamp, 2);
+                p.speedX = speedClamp.x;
+                p.speedY = speedClamp.y;
 
-                    // Move the particle
-                    p.posStream[0].x += p.speedX;
-                    p.posStream[0].y += p.speedY;
-                    p.posStream[0].z = 0.0f; // TODO: Point2d
+                // Move the particle
+                p.posStream[0].x += p.speedX;
+                p.posStream[0].y += p.speedY;
+                p.posStream[0].z = 0.0f; // TODO: Point2d
 
-                    if (p.gridBound) {
-                        // Keep it within the grid
+                if (p.gridBound) {
+                    // Keep it within the grid
 
-                        Point3d hitPoint;
-                        Point3d speed(p.speedX, p.speedY);
-                        if (theGame->mGrid->hitTest(p.posStream[0], 0, &hitPoint, &speed)) {
-                            p.posStream[0] = hitPoint;
+                    Point3d hitPoint;
+                    Point3d speed(p.speedX, p.speedY);
+                    if (theGame->mGrid->hitTest(p.posStream[0], 0, &hitPoint, &speed)) {
+                        p.posStream[0] = hitPoint;
 
-                            p.speedX = speed.x;
-                            p.speedY = speed.y;
-                        }
+                        p.speedX = speed.x;
+                        p.speedY = speed.y;
                     }
+                }
 
-                    // Shift the position stream
-                    for (int i = NUM_POS_STREAM_ITEMS - 2; i >= 0; i--) {
-                        p.posStream[i + 1] = p.posStream[i];
-                    }
+                // Shift the position stream
+                for (int i = NUM_POS_STREAM_ITEMS - 2; i >= 0; i--) {
+                    p.posStream[i + 1] = p.posStream[i];
                 }
             }
         }
-
-        prof.stop();
     }
 
-    printf("Particle thread exiting\n");
-
-    return 0;
+    prof.stop();
 }
 
 particle::particle()
@@ -124,23 +100,10 @@ particle::particle()
     for (auto& p: mParticles) {
         p.timeToLive = 0;
     }
-
-    // Thread stuff
-    mRunThread = SDL_CreateThread(runThread, "particle", nullptr);
-    if (!mRunThread) {
-        printf("Couldn't create particle run thread: %s\n", SDL_GetError());
-    }
 }
 
 particle::~particle()
 {
-    quitFlag = true;
-
-    int status = 0;
-    SDL_WaitThread(mRunThread, &status);
-
-    printf("Particle thread exited with status %d\n", status);
-
     for (auto& p: mParticles) {
         p.timeToLive = 0;
     }
@@ -149,7 +112,6 @@ particle::~particle()
 void particle::emitter(Point3d* position, Point3d* angle, float speed, float spread, int num, vector::pen* color, int timeToLive,
                        bool gravity, bool gridBound, float drag, bool glowPass)
 {
-
     // Emit a number of random thrust particles from the nozzle
     for (int p = 0; p < num; p++) {
         Point3d speedVertex, speedVector;
@@ -206,7 +168,6 @@ void particle::assignParticle(Point3d* position,
 
 void particle::draw()
 {
-    // std::unique_lock<std::mutex> lock(m);
     for (auto& p: mParticles) {
         if (p.timeToLive > 0) {
             // This particle is active
@@ -230,6 +191,7 @@ void particle::draw()
                 width *= 4.0f;
             }
 
+            // TODO: split to buffers of 2, 3, 4.
             glLineWidth(width);
 
             // This is SO inefficient
@@ -268,15 +230,8 @@ void particle::draw()
     }
 }
 
-void particle::run()
-{
-    mRunFlag = true;
-}
-
 void particle::killAll()
 {
-    // std::unique_lock<std::mutex> lock(m);
-
     for (auto& p: mParticles) {
         p.timeToLive = 0;
     }

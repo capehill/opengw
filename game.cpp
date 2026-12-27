@@ -160,18 +160,7 @@ game::game()
 }
 
 game::~game()
-{
-    // TODO: mParticles uses theGame pointer, which would be nil now.
-    // mParticles.reset();
-    // mGrid.reset();
-}
-
-void game::quitThreads()
-{
-    printf("%s\n", __func__);
-    mParticles.reset();
-    mGrid.reset();
-}
+{}
 
 void game::run()
 {

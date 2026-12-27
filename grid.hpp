@@ -11,7 +11,7 @@ class grid
     static const int resolution_y;
 
     grid();
-    ~grid();
+    ~grid() = default;
 
     void initializeVertices();
     void initializeElements();
