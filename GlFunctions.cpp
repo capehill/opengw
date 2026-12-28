@@ -125,7 +125,7 @@ bool loadCommonFunctions()
 	LOAD_FUNCTION(GenTextures)
 	// LOAD_FUNCTION(GetError)
 	LOAD_FUNCTION(GetIntegerv)
-	// LOAD_FUNCTION(GetString)
+	LOAD_FUNCTION(GetString)
 	LOAD_FUNCTION(LineWidth)
 	// LOAD_FUNCTION(LockArraysEXT)
 	LOAD_FUNCTION(TexImage2D)
@@ -137,9 +137,9 @@ bool loadCommonFunctions()
     gl.hasCommon = gl.glBindTexture && gl.glBlendFunc && gl.glClear &&
                    gl.glClearColor && gl.glCopyTexImage2D && gl.glDeleteTextures &&
                    gl.glDisable && gl.glDrawElements && gl.glEnable &&
-                   gl.glGenTextures && gl.glGetIntegerv && gl.glLineWidth &&
-                   gl.glTexImage2D && gl.glTexParameteri && gl.glTexSubImage2D &&
-                   gl.glViewport;
+                   gl.glGenTextures && gl.glGetIntegerv && gl.glGetString &&
+                   gl.glLineWidth && gl.glTexImage2D && gl.glTexParameteri &&
+                   gl.glTexSubImage2D && gl.glViewport;
 
     // gl.hasCVAs = gl.glLockArraysEXT && gl.glUnlockArraysEXT;
 

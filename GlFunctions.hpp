@@ -18,7 +18,7 @@ using GL_EnableClientState_Func = void (APIENTRY *)(GLenum);
 using GL_End_Func = void (APIENTRY *)(void);
 using GL_GenTextures_Func = void (APIENTRY *)(GLsizei, GLuint *);
 // using GL_GetError_Func = GLenum (APIENTRY *)(void);
-// using GL_GetString_Func = const GLubyte* (APIENTRY *)(GLenum);
+using GL_GetString_Func = const GLubyte* (APIENTRY *)(GLenum);
 using GL_LoadIdentity_Func = void (APIENTRY *)(void);
 using GL_MatrixMode_Func = void (APIENTRY *)(GLenum);
 using GL_Ortho_Func = void (APIENTRY *)(GLdouble, GLdouble, GLdouble, GLdouble, GLdouble, GLdouble);
@@ -165,7 +165,7 @@ struct GlFunctions
 	GL_GenTextures_Func glGenTextures;
 	// GL_GetError_Func glGetError;
 	GL_GetIntegerv_Func glGetIntegerv;
-	// GL_GetString_Func glGetString;
+	GL_GetString_Func glGetString;
 	GL_LineWidth_Func glLineWidth;
 	// GL_LockArraysEXT_Func glLockArraysEXT;
 	GL_TexImage2D_Func glTexImage2D;

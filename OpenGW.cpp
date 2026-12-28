@@ -121,6 +121,12 @@ int main(int /*argc*/, char** /*argv*/)
     return status;
 }
 
+static void logGLString(const char* name, GLenum id)
+{
+    const GLubyte* value = gl.glGetString(id);
+    printf("%s: %s\n", name, value ? reinterpret_cast<const char*>(value) : "unknown");
+}
+
 static bool OGLCreate()
 {
     context = SDL_GL_CreateContext(window);
@@ -135,6 +141,10 @@ static bool OGLCreate()
         SDL_GL_DestroyContext(context);
         return false;
     }
+
+    logGLString("GL version", GL_VERSION);
+    logGLString("GL renderer", GL_RENDERER);
+    logGLString("GL vendor", GL_VENDOR);
 
     OGLSize(settings::get().displayWidth, settings::get().displayHeight);
 
