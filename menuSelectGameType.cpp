@@ -1,10 +1,9 @@
+#include "GlFunctions.hpp"
 #include "controls.hpp"
 #include "game.hpp"
 #include "grid.hpp"
 #include "menuSelectGameType.hpp"
 #include "players.hpp"
-
-#include <SDL3/SDL_opengl.h>
 
 int menuSelectGameType::selection = 0;
 
@@ -226,15 +225,15 @@ void menuSelectGameType::draw()
     angle3 += .05;
     angle4 += .052;
 
-    glEnable(GL_LINE_SMOOTH);
-    glEnable(GL_MULTISAMPLE);
+    gl.glEnable(GL_LINE_SMOOTH);
+    gl.glEnable(GL_MULTISAMPLE);
 
     Point3d pos;
     pos.x = theGame->mGrid->extentX() / 2;
     pos.y = theGame->mGrid->extentY() / 2;
     pos.z = 0;
 
-    glLineWidth(4);
+    gl.glLineWidth(4);
 
     // Single player
 
@@ -248,13 +247,13 @@ void menuSelectGameType::draw()
         pen.b = 1;
         pen.a = .5;
         const auto& model = theGame->getPlayer1()->getModel();
-        glBegin(GL_LINES);
+        gl.glBegin(GL_LINES);
         model->Identity();
         model->Scale(4);
         model->Rotate((sin(angle0) * .5) * player1Amount);
         model->Translate(pos);
         model->emit(pen);
-        glEnd();
+        gl.glEnd();
     }
 
     // Multiplayer
@@ -274,13 +273,13 @@ void menuSelectGameType::draw()
         if (!theGame->getPlayer1()->mJoined)
             pen.a *= .25;
         const auto& model = theGame->getPlayer1()->getModel();
-        glBegin(GL_LINES);
+        gl.glBegin(GL_LINES);
         model->Identity();
         model->Scale(4);
         model->Rotate((sin(angle1) * .5) * mpPlayer1Amount);
         model->Translate(pos);
         model->emit(pen);
-        glEnd();
+        gl.glEnd();
     }
 
     // PLAYER 2
@@ -293,13 +292,13 @@ void menuSelectGameType::draw()
         if (!theGame->getPlayer2()->mJoined)
             pen.a *= .25;
         const auto& model = theGame->getPlayer2()->getModel();
-        glBegin(GL_LINES);
+        gl.glBegin(GL_LINES);
         model->Identity();
         model->Scale(.25);
         model->Rotate((sin(angle2) * .5) * mpPlayer2Amount);
         model->Translate(pos);
         model->emit(pen);
-        glEnd();
+        gl.glEnd();
     }
 
     // PLAYER 3
@@ -312,13 +311,13 @@ void menuSelectGameType::draw()
         if (!theGame->getPlayer3()->mJoined)
             pen.a *= .25;
         const auto& model = theGame->getPlayer3()->getModel();
-        glBegin(GL_LINES);
+        gl.glBegin(GL_LINES);
         model->Identity();
         model->Scale(.25);
         model->Rotate((sin(angle3) * .5) * mpPlayer3Amount);
         model->Translate(pos);
         model->emit(pen);
-        glEnd();
+        gl.glEnd();
     }
 
     // PLAYER 4
@@ -331,41 +330,41 @@ void menuSelectGameType::draw()
         if (!theGame->getPlayer4()->mJoined)
             pen.a *= .25;
         const auto& model = theGame->getPlayer4()->getModel();
-        glBegin(GL_LINES);
+        gl.glBegin(GL_LINES);
         model->Identity();
         model->Scale(.25);
         model->Rotate((sin(angle4) * .5) * mpPlayer4Amount);
         model->Translate(pos);
         model->emit(pen);
-        glEnd();
+        gl.glEnd();
     }
 
     // Single player selection rectangle
     if (selection == 0) {
-        glColor4f(1, 1, 1, .5);
-        glLineWidth(4);
+        gl.glColor4f(1, 1, 1, .5);
+        gl.glLineWidth(4);
 
-        glBegin(GL_LINE_LOOP);
+        gl.glBegin(GL_LINE_LOOP);
 
         Point3d p1((theGame->mGrid->extentX() / 2) - 10, (theGame->mGrid->extentY() / 2) + 25, 0);
         Point3d p2((theGame->mGrid->extentX() / 2) + 10, (theGame->mGrid->extentY() / 2) + 25, 0);
         Point3d p3((theGame->mGrid->extentX() / 2) + 10, (theGame->mGrid->extentY() / 2) + 7, 0);
         Point3d p4((theGame->mGrid->extentX() / 2) - 10, (theGame->mGrid->extentY() / 2) + 7, 0);
 
-        glVertex3f(p1.x, p1.y, 0);
-        glVertex3f(p2.x, p2.y, 0);
-        glVertex3f(p3.x, p3.y, 0);
-        glVertex3f(p4.x, p4.y, 0);
+        gl.glVertex3f(p1.x, p1.y, 0);
+        gl.glVertex3f(p2.x, p2.y, 0);
+        gl.glVertex3f(p3.x, p3.y, 0);
+        gl.glVertex3f(p4.x, p4.y, 0);
 
-        glEnd();
+        gl.glEnd();
     }
 
     // Multi player selection rectangle
     if (selection == 1) {
-        glColor4f(1, 1, 1, 1);
-        glLineWidth(4);
+        gl.glColor4f(1, 1, 1, 1);
+        gl.glLineWidth(4);
 
-        glBegin(GL_LINE_LOOP);
+        gl.glBegin(GL_LINE_LOOP);
 
         Point3d p1((theGame->mGrid->extentX() / 2) + 40, (theGame->mGrid->extentY() / 2) - 7, 0);
         Point3d p2((theGame->mGrid->extentX() / 2) - 40, (theGame->mGrid->extentY() / 2) - 7, 0);
@@ -396,26 +395,26 @@ void menuSelectGameType::draw()
 
         Point3d p16((theGame->mGrid->extentX() / 2) + 40, (theGame->mGrid->extentY() / 2) - 25, 0);
 
-        glVertex3f(p1.x, p1.y, 0);
-        glVertex3f(p2.x, p2.y, 0);
-        glVertex3f(p3.x, p3.y, 0);
-        glVertex3f(p4.x, p4.y, 0);
-        glVertex3f(p5.x, p5.y, 0);
-        glVertex3f(p6.x, p6.y, 0);
-        glVertex3f(p7.x, p7.y, 0);
-        glVertex3f(p8.x, p8.y, 0);
-        glVertex3f(p9.x, p9.y, 0);
-        glVertex3f(p10.x, p10.y, 0);
-        glVertex3f(p11.x, p11.y, 0);
-        glVertex3f(p12.x, p12.y, 0);
-        glVertex3f(p13.x, p13.y, 0);
-        glVertex3f(p14.x, p14.y, 0);
-        glVertex3f(p15.x, p15.y, 0);
-        glVertex3f(p16.x, p16.y, 0);
+        gl.glVertex3f(p1.x, p1.y, 0);
+        gl.glVertex3f(p2.x, p2.y, 0);
+        gl.glVertex3f(p3.x, p3.y, 0);
+        gl.glVertex3f(p4.x, p4.y, 0);
+        gl.glVertex3f(p5.x, p5.y, 0);
+        gl.glVertex3f(p6.x, p6.y, 0);
+        gl.glVertex3f(p7.x, p7.y, 0);
+        gl.glVertex3f(p8.x, p8.y, 0);
+        gl.glVertex3f(p9.x, p9.y, 0);
+        gl.glVertex3f(p10.x, p10.y, 0);
+        gl.glVertex3f(p11.x, p11.y, 0);
+        gl.glVertex3f(p12.x, p12.y, 0);
+        gl.glVertex3f(p13.x, p13.y, 0);
+        gl.glVertex3f(p14.x, p14.y, 0);
+        gl.glVertex3f(p15.x, p15.y, 0);
+        gl.glVertex3f(p16.x, p16.y, 0);
 
-        glEnd();
+        gl.glEnd();
     }
 
-    glDisable(GL_MULTISAMPLE);
-    glDisable(GL_LINE_SMOOTH);
+    gl.glDisable(GL_MULTISAMPLE);
+    gl.glDisable(GL_LINE_SMOOTH);
 }

@@ -1,3 +1,4 @@
+#include "GlFunctions.hpp"
 #include "attractor.hpp"
 #include "blackholes.hpp"
 #include "bomb.hpp"
@@ -20,8 +21,6 @@
 
 #include <cstdio>
 #include <memory>
-
-#include <SDL3/SDL_opengl.h>
 
 // Statics
 //
@@ -512,7 +511,7 @@ void game::draw(int pass)
 {
     // The camera
     {
-        glTranslatef(-mCamera->mCurrentPos.x, -mCamera->mCurrentPos.y, -mCamera->mCurrentPos.z);
+        gl.glTranslatef(-mCamera->mCurrentPos.x, -mCamera->mCurrentPos.y, -mCamera->mCurrentPos.z);
     }
 
     {
@@ -523,57 +522,57 @@ void game::draw(int pass)
 #endif
         ) {
             if (settings::get().mGridSmoothing) {
-                glEnable(GL_LINE_SMOOTH);
-                glEnable(GL_MULTISAMPLE);
+                gl.glEnable(GL_LINE_SMOOTH);
+                gl.glEnable(GL_MULTISAMPLE);
             }
 
-            glLineWidth(6);
+            gl.glLineWidth(6);
             mGrid->brightness = mBrightness;
             mGrid->draw();
 
             if (settings::get().mGridSmoothing) {
-                glDisable(GL_MULTISAMPLE);
-                glDisable(GL_LINE_SMOOTH);
+                gl.glDisable(GL_MULTISAMPLE);
+                gl.glDisable(GL_LINE_SMOOTH);
             }
         }
 
         // Particles
         if (pass == scene::RENDERPASS_PRIMARY) {
             if (settings::get().mParticleSmoothing) {
-                glEnable(GL_LINE_SMOOTH);
-                glEnable(GL_MULTISAMPLE);
+                gl.glEnable(GL_LINE_SMOOTH);
+                gl.glEnable(GL_MULTISAMPLE);
             }
 
-            glLineWidth(4);
+            gl.glLineWidth(4);
 
             mParticles->draw();
 
             if (settings::get().mParticleSmoothing) {
-                glDisable(GL_MULTISAMPLE);
-                glDisable(GL_LINE_SMOOTH);
+                gl.glDisable(GL_MULTISAMPLE);
+                gl.glDisable(GL_LINE_SMOOTH);
             }
         } else {
 #ifdef PARTICLE_GLOW
-            glLineWidth(10);
+            gl.glLineWidth(10);
             mParticles->draw();
 #endif
         }
 
         // Enemies
         {
-            glLineWidth(4);
+            gl.glLineWidth(4);
 
             if (pass == scene::RENDERPASS_PRIMARY) {
                 if (settings::get().mEnemySmoothing) {
-                    glEnable(GL_LINE_SMOOTH);
-                    glEnable(GL_MULTISAMPLE);
+                    gl.glEnable(GL_LINE_SMOOTH);
+                    gl.glEnable(GL_MULTISAMPLE);
                 }
 
                 mEnemies->draw();
 
                 if (settings::get().mEnemySmoothing) {
-                    glDisable(GL_MULTISAMPLE);
-                    glDisable(GL_LINE_SMOOTH);
+                    gl.glDisable(GL_MULTISAMPLE);
+                    gl.glDisable(GL_LINE_SMOOTH);
                 }
             } else {
                 mEnemies->draw();
@@ -582,20 +581,20 @@ void game::draw(int pass)
 
         // Players
         if (mGameMode == GAMEMODE_PLAYING) {
-            glLineWidth(4);
-            glPointSize(4 / 2);
+            gl.glLineWidth(4);
+            gl.glPointSize(4 / 2);
 
             if (pass == scene::RENDERPASS_PRIMARY) {
                 if (settings::get().mPlayerSmoothing) {
-                    glEnable(GL_LINE_SMOOTH);
-                    glEnable(GL_MULTISAMPLE);
+                    gl.glEnable(GL_LINE_SMOOTH);
+                    gl.glEnable(GL_MULTISAMPLE);
                 }
 
                 mPlayers->draw();
 
                 if (settings::get().mPlayerSmoothing) {
-                    glDisable(GL_MULTISAMPLE);
-                    glDisable(GL_LINE_SMOOTH);
+                    gl.glDisable(GL_MULTISAMPLE);
+                    gl.glDisable(GL_LINE_SMOOTH);
                 }
             } else {
                 mPlayers->draw();
@@ -607,36 +606,36 @@ void game::draw(int pass)
         // Stars
         if (pass == scene::RENDERPASS_PRIMARY) {
             if (settings::get().mStarSmoothing) {
-                glEnable(GL_POINT_SMOOTH);
-                glEnable(GL_MULTISAMPLE);
+                gl.glEnable(GL_POINT_SMOOTH);
+                gl.glEnable(GL_MULTISAMPLE);
             }
 
             mStars->draw();
 
             if (settings::get().mStarSmoothing) {
-                glDisable(GL_MULTISAMPLE);
-                glDisable(GL_POINT_SMOOTH);
+                gl.glDisable(GL_MULTISAMPLE);
+                gl.glDisable(GL_POINT_SMOOTH);
             }
         }
 
         // Bombs
         {
-            glLineWidth(4);
+            gl.glLineWidth(4);
             mBomb->draw();
         }
 
         // Point displays
         {
-            glLineWidth(4);
+            gl.glLineWidth(4);
 
             if (pass == scene::RENDERPASS_PRIMARY) {
-                glEnable(GL_LINE_SMOOTH);
-                glEnable(GL_MULTISAMPLE);
+                gl.glEnable(GL_LINE_SMOOTH);
+                gl.glEnable(GL_MULTISAMPLE);
 
                 drawPointDisplays();
 
-                glDisable(GL_MULTISAMPLE);
-                glDisable(GL_LINE_SMOOTH);
+                gl.glDisable(GL_MULTISAMPLE);
+                gl.glDisable(GL_LINE_SMOOTH);
             } else {
                 drawPointDisplays();
             }

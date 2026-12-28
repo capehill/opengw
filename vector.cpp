@@ -1,7 +1,6 @@
+#include "GlFunctions.hpp"
 #include "vector.hpp"
 #include "mathutils.hpp"
-
-#include <SDL3/SDL_opengl.h>
 
 static const float thicknessConstant = .0165f;
 
@@ -87,43 +86,43 @@ void drawVector(const Point3d& from, const Point3d& to, const pen& penStyle)
     float endCapTexturePoint2 = 1 - (1 / (totalLength / lineWidth));
 
     // Set the color
-    glColor4f(penStyle.r, penStyle.g, penStyle.b, penStyle.a);
+    gl.glColor4f(penStyle.r, penStyle.g, penStyle.b, penStyle.a);
 
-    glBegin(GL_TRIANGLE_STRIP);
+    gl.glBegin(GL_TRIANGLE_STRIP);
 
     // P1
-    glTexCoord2f(0.0f, 1.0f);
-    glVertex3f(p1.x, p1.y, 0);
+    gl.glTexCoord2f(0.0f, 1.0f);
+    gl.glVertex3f(p1.x, p1.y, 0);
 
     // P2
-    glTexCoord2f(0.0f, 0.0f);
-    glVertex3f(p2.x, p2.y, 0);
+    gl.glTexCoord2f(0.0f, 0.0f);
+    gl.glVertex3f(p2.x, p2.y, 0);
 
     // P3
-    glTexCoord2f(endCapTexturePoint1, 1.0f);
-    glVertex3f(p3.x, p3.y, 0);
+    gl.glTexCoord2f(endCapTexturePoint1, 1.0f);
+    gl.glVertex3f(p3.x, p3.y, 0);
 
     // P4
-    glTexCoord2f(endCapTexturePoint1, 0.0f);
-    glVertex3f(p4.x, p4.y, 0);
+    gl.glTexCoord2f(endCapTexturePoint1, 0.0f);
+    gl.glVertex3f(p4.x, p4.y, 0);
 
     // P5
-    glTexCoord2f(endCapTexturePoint2, 1.0f);
-    glVertex3f(p5.x, p5.y, 0);
+    gl.glTexCoord2f(endCapTexturePoint2, 1.0f);
+    gl.glVertex3f(p5.x, p5.y, 0);
 
     // P6
-    glTexCoord2f(endCapTexturePoint2, 0.0f);
-    glVertex3f(p6.x, p6.y, 0);
+    gl.glTexCoord2f(endCapTexturePoint2, 0.0f);
+    gl.glVertex3f(p6.x, p6.y, 0);
 
     // P7
-    glTexCoord2f(1.0f, 1.0f);
-    glVertex3f(p7.x, p7.y, 0);
+    gl.glTexCoord2f(1.0f, 1.0f);
+    gl.glVertex3f(p7.x, p7.y, 0);
 
     // P8
-    glTexCoord2f(1.0f, 0.0f);
-    glVertex3f(p8.x, p8.y, 0);
+    gl.glTexCoord2f(1.0f, 0.0f);
+    gl.glVertex3f(p8.x, p8.y, 0);
 
-    glEnd();
+    gl.glEnd();
 }
 
 void extendVector(Point3d* from, Point3d* to, double amount)

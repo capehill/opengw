@@ -1,10 +1,9 @@
+#include "GlFunctions.hpp"
 #include "font.hpp"
 #include "game.hpp"
 #include "point3d.hpp"
 #include <cstdarg>
 #include <cstdio>
-
-#include <SDL3/SDL_opengl.h>
 
 float AlphanumericsPrintVScale = 1.0f;
 
@@ -826,9 +825,9 @@ void AlphanumericsPrint(int alignment, float scale, float x, float y, vector::pe
     if (fmt == nullptr)
         return;
 
-    glLineWidth(color->lineRadius);
-    glColor4f(color->r, color->g, color->b, color->a);
-    glBegin(GL_LINES);
+    gl.glLineWidth(color->lineRadius);
+    gl.glColor4f(color->r, color->g, color->b, color->a);
+    gl.glBegin(GL_LINES);
 
     _topAscentOffset = 0;
     _bottomAscentOffset = 0;
@@ -1081,7 +1080,7 @@ void AlphanumericsPrint(int alignment, float scale, float x, float y, vector::pe
         }
     }
 
-    glEnd();
+    gl.glEnd();
 }
 
 static inline void drawText(float scale, Point3d* p, vector::pen* /*color*/, bool lower)
@@ -1126,8 +1125,8 @@ static inline void drawText(float scale, Point3d* p, vector::pen* /*color*/, boo
         end.x += cursorX;
         end.y += cursorY;
 
-        glVertex3d(start.x, start.y, 0);
-        glVertex3d(end.x, end.y, 0);
+        gl.glVertex3d(start.x, start.y, 0);
+        gl.glVertex3d(end.x, end.y, 0);
     };
 }
 

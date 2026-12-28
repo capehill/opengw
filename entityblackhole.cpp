@@ -1,3 +1,4 @@
+#include "GlFunctions.hpp"
 #include "attractor.hpp"
 #include "defines.hpp"
 #include "entityblackhole.hpp"
@@ -9,8 +10,6 @@
 #include "scene.hpp"
 #include "settings.hpp"
 #include "sincos.hpp"
-
-#include <SDL3/SDL_opengl.h>
 
 entityBlackHole::entityBlackHole(const game& gameRef) : mGame(gameRef)
 {
@@ -511,117 +510,117 @@ void entityBlackHole::drawRing()
 #if 0
     if (activated && (mState != entity::ENTITY_STATE_SPAWNING) && (scene::mPass != scene::RENDERPASS_PRIMARY))
     {
-        glDisable(GL_BLEND);
+        gl.glDisable(GL_BLEND);
 
-        glColor4f(1, .5, .5, 1);
+        gl.glColor4f(1, .5, .5, 1);
 
-        glBegin(GL_TRIANGLE_FAN);
+        gl.glBegin(GL_TRIANGLE_FAN);
 
-        glVertex3f( mPos.x, mPos.y, 0 );
+        gl.glVertex3f( mPos.x, mPos.y, 0 );
 
         float c = r*1.5;
 
         for (float angle = 0; angle < 2.01*PI; angle += delta_theta )
-            glVertex3f( mPos.x + (c*get_cos(angle)), mPos.y + (c*get_sin(angle)), 0 );
+            gl.glVertex3f( mPos.x + (c*get_cos(angle)), mPos.y + (c*get_sin(angle)), 0 );
 
-        glEnd();
+        gl.glEnd();
 
-	    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+	    gl.glBlendFunc(GL_SRC_ALPHA, GL_ONE);
     }
 
     if (activated && (mState != entity::ENTITY_STATE_SPAWNING))
     {
-        glEnable(GL_BLEND);
-        glBlendFunc(GL_DST_COLOR, GL_ONE_MINUS_SRC_ALPHA);
+        gl.glEnable(GL_BLEND);
+        gl.glBlendFunc(GL_DST_COLOR, GL_ONE_MINUS_SRC_ALPHA);
 
-        glColor4f(0, 0, 0, 1);
+        gl.glColor4f(0, 0, 0, 1);
 
-        glBegin(GL_TRIANGLE_FAN);
+        gl.glBegin(GL_TRIANGLE_FAN);
 
-        glVertex3f( mPos.x, mPos.y, 0 );
+        gl.glVertex3f( mPos.x, mPos.y, 0 );
 
         float c = r;
 
         for (float angle = 0; angle < 2.01*PI; angle += delta_theta )
-            glVertex3f( mPos.x + (c*get_cos(angle)), mPos.y + (c*get_sin(angle)), 0 );
+            gl.glVertex3f( mPos.x + (c*get_cos(angle)), mPos.y + (c*get_sin(angle)), 0 );
 
-        glEnd();
+        gl.glEnd();
 
-	    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+	    gl.glBlendFunc(GL_SRC_ALPHA, GL_ONE);
     }
 #endif
 
     if ((mState != entity::ENTITY_STATE_SPAWNING) && (scene::mPass != scene::RENDERPASS_PRIMARY)) {
-        glDisable(GL_BLEND);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+        gl.glDisable(GL_BLEND);
+        gl.glBlendFunc(GL_SRC_ALPHA, GL_ONE);
 
-        glColor4f(.3, .05, .05, 1);
-        glLineWidth(6);
+        gl.glColor4f(.3, .05, .05, 1);
+        gl.glLineWidth(6);
 
-        glBegin(GL_LINE_LOOP);
+        gl.glBegin(GL_LINE_LOOP);
 
         float c = r + .2;
 
         for (float angle = 0; angle < 2 * PI; angle += delta_theta)
-            glVertex3f(mPos.x + (c * get_cos(angle)), mPos.y + (c * get_sin(angle)), 0);
+            gl.glVertex3f(mPos.x + (c * get_cos(angle)), mPos.y + (c * get_sin(angle)), 0);
 
-        glEnd();
+        gl.glEnd();
 
-        glBegin(GL_LINE_LOOP);
+        gl.glBegin(GL_LINE_LOOP);
 
         c = r;
 
         for (float angle = 0; angle < 2 * PI; angle += delta_theta)
-            glVertex3f(mPos.x + (c * get_cos(angle)), mPos.y + (c * get_sin(angle)), 0);
+            gl.glVertex3f(mPos.x + (c * get_cos(angle)), mPos.y + (c * get_sin(angle)), 0);
 
-        glEnd();
+        gl.glEnd();
 
-        glEnable(GL_BLEND);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+        gl.glEnable(GL_BLEND);
+        gl.glBlendFunc(GL_SRC_ALPHA, GL_ONE);
     }
 
     float c = (get_sin(mAnimationIndex) * mAnimationDepth);
 
     if (activated) {
         if (scene::mPass == scene::RENDERPASS_PRIMARY) {
-            glColor4f(1, 1, 1, 1);
+            gl.glColor4f(1, 1, 1, 1);
         } else {
-            glColor4f(mPen.r, .25, .25, 1);
+            gl.glColor4f(mPen.r, .25, .25, 1);
         }
     } else if (mState != entity::ENTITY_STATE_SPAWNING) {
-        // glColor4f((mPen.r*c)+.5, (mPen.g*c)+.25, (mPen.b*c)+.25, mPen.a);
+        // gl.glColor4f((mPen.r*c)+.5, (mPen.g*c)+.25, (mPen.b*c)+.25, mPen.a);
 
         if (scene::mPass == scene::RENDERPASS_PRIMARY) {
-            glColor4f(mPen.r, mPen.g, mPen.b, (mPen.a * c) + .5);
+            gl.glColor4f(mPen.r, mPen.g, mPen.b, (mPen.a * c) + .5);
         } else {
-            glColor4f(mPen.r, .25, .25, 1);
+            gl.glColor4f(mPen.r, .25, .25, 1);
         }
     } else {
-        glColor4f(mPen.r, mPen.g, mPen.b, mPen.a);
+        gl.glColor4f(mPen.r, mPen.g, mPen.b, mPen.a);
     }
 
     if (activated && (mState != entity::ENTITY_STATE_SPAWNING)) {
-        glLineWidth(mPen.lineRadius);
+        gl.glLineWidth(mPen.lineRadius);
     } else {
-        glLineWidth(mPen.lineRadius);
+        gl.glLineWidth(mPen.lineRadius);
     }
 
     if (!settings::get().mEnemySmoothing) {
-        glEnable(GL_LINE_SMOOTH);
-        glEnable(GL_MULTISAMPLE);
+        gl.glEnable(GL_LINE_SMOOTH);
+        gl.glEnable(GL_MULTISAMPLE);
     }
 
-    glBegin(GL_LINE_LOOP);
+    gl.glBegin(GL_LINE_LOOP);
 
     for (float angle = 0; angle < 2 * PI; angle += delta_theta) {
-        glVertex3f(mPos.x + (r * get_cos(angle)), mPos.y + (r * get_sin(angle)), 0);
+        gl.glVertex3f(mPos.x + (r * get_cos(angle)), mPos.y + (r * get_sin(angle)), 0);
     }
 
-    glEnd();
+    gl.glEnd();
 
     if (!settings::get().mEnemySmoothing) {
-        glDisable(GL_MULTISAMPLE);
-        glDisable(GL_LINE_SMOOTH);
+        gl.glDisable(GL_MULTISAMPLE);
+        gl.glDisable(GL_LINE_SMOOTH);
     }
 }
 

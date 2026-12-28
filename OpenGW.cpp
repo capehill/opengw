@@ -1,3 +1,4 @@
+#include "GlFunctions.hpp"
 #include "controls.hpp"
 #include "game.hpp"
 #include "scene.hpp"
@@ -6,7 +7,6 @@
 #include "sincos.hpp"
 
 #include <SDL3/SDL.h>
-#include <SDL3/SDL_opengl.h>
 
 #include <cstdio>
 #include <cstdlib>
@@ -130,6 +130,12 @@ static bool OGLCreate()
         return false;
     }
 
+    if (!loadCommonFunctions() || !loadLegacyFunctions()) {
+        printf("Required OpenGL functions are missing\n");
+        SDL_GL_DestroyContext(context);
+        return false;
+    }
+
     OGLSize(settings::get().displayWidth, settings::get().displayHeight);
 
     // Do stuff with the context here if needed...
@@ -148,7 +154,7 @@ static bool OGLCreate()
 
 static void OGLDestroy()
 {
-    glDeleteTextures(1, &texOffscreen);
+    gl.glDeleteTextures(1, &texOffscreen);
 
     SDL_GL_MakeCurrent(nullptr, nullptr);
     SDL_GL_DestroyContext(context);
@@ -166,38 +172,38 @@ static void createOffscreens()
     std::vector<char> colorBits(blurBufferWidth * blurBufferHeight * 3);
 
     // texture creation..
-    glGenTextures(1, &texOffscreen);
-    glBindTexture(GL_TEXTURE_2D, texOffscreen);
+    gl.glGenTextures(1, &texOffscreen);
+    gl.glBindTexture(GL_TEXTURE_2D, texOffscreen);
 
-    glTexImage2D(GL_TEXTURE_2D, 0, 3, blurBufferWidth, blurBufferHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, colorBits.data());
+    gl.glTexImage2D(GL_TEXTURE_2D, 0, 3, blurBufferWidth, blurBufferHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, colorBits.data());
 
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    gl.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    gl.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-    glBindTexture(GL_TEXTURE_2D, 0);
+    gl.glBindTexture(GL_TEXTURE_2D, 0);
 }
 
 static void drawOffscreens()
 {
     int viewport[4];
-    glGetIntegerv(GL_VIEWPORT, (int*)viewport);
+    gl.glGetIntegerv(GL_VIEWPORT, (int*)viewport);
 
     if (settings::get().mEnableGlow) {
         // Draw to the blur texture
         {
-            glViewport(0, 0, blurBufferWidth, blurBufferHeight);
+            gl.glViewport(0, 0, blurBufferWidth, blurBufferHeight);
 
             oglScene->draw(scene::RENDERPASS_BLUR);
 
             // Transfer image to the blur texture
-            glBindTexture(GL_TEXTURE_2D, texOffscreen);
-            glCopyTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 0, 0, blurBufferWidth, blurBufferHeight, 0);
-            glBindTexture(GL_TEXTURE_2D, 0);
+            gl.glBindTexture(GL_TEXTURE_2D, texOffscreen);
+            gl.glCopyTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 0, 0, blurBufferWidth, blurBufferHeight, 0);
+            gl.glBindTexture(GL_TEXTURE_2D, 0);
         }
     }
 
     // Draw the scene normally
-    glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
+    gl.glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
     oglScene->draw(scene::RENDERPASS_PRIMARY);
 
     if (settings::get().mEnableGlow) {
@@ -205,8 +211,8 @@ static void drawOffscreens()
         // Do blur
 
         // Bind the blur texture and copy the screen bits to it
-        glBindTexture(GL_TEXTURE_2D, texOffscreen);
-        glGetTexImage(GL_TEXTURE_2D, 0, GL_RGB, GL_UNSIGNED_BYTE, blurBuffer.data());
+        gl.glBindTexture(GL_TEXTURE_2D, texOffscreen);
+        gl.glGetTexImage(GL_TEXTURE_2D, 0, GL_RGB, GL_UNSIGNED_BYTE, blurBuffer.data());
 
         const int blurRadius = (game::mGameMode == game::GAMEMODE_ATTRACT || game::mGameMode == game::GAMEMODE_CREDITED) ? 8 : 4;
 
@@ -214,45 +220,45 @@ static void drawOffscreens()
         superFastBlur(blurBuffer.data(), blurBufferWidth, blurBufferHeight, blurRadius);
 
         // Bind the blur result back to our texture
-        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, blurBufferWidth, blurBufferHeight, GL_RGB, GL_UNSIGNED_BYTE, blurBuffer.data());
+        gl.glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, blurBufferWidth, blurBufferHeight, GL_RGB, GL_UNSIGNED_BYTE, blurBuffer.data());
 
         ////////////////////////////////////////////////
         // Draw the blur texture on top of the existing scene
 
         // Glowy blending effect
-        glDisable(GL_DEPTH_TEST);
-        glEnable(GL_BLEND);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+        gl.glDisable(GL_DEPTH_TEST);
+        gl.glEnable(GL_BLEND);
+        gl.glBlendFunc(GL_SRC_ALPHA, GL_ONE);
 
-        glEnable(GL_TEXTURE_2D);
-        glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+        gl.glEnable(GL_TEXTURE_2D);
+        gl.glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
 
-        glColor4f(1, 1, 1, 1);
+        gl.glColor4f(1, 1, 1, 1);
 
         // Draw it on the screen
-        glBegin(GL_QUADS);
-        glTexCoord2d(0.0, 0.0);
-        glVertex2d(-1.0, -1.0);
-        glTexCoord2d(1.0, 0.0);
-        glVertex2d(1.0, -1.0);
-        glTexCoord2d(1.0, 1.0);
-        glVertex2d(1.0, 1.0);
-        glTexCoord2d(0.0, 1.0);
-        glVertex2d(-1.0, 1.0);
+        gl.glBegin(GL_QUADS);
+        gl.glTexCoord2d(0.0, 0.0);
+        gl.glVertex2d(-1.0, -1.0);
+        gl.glTexCoord2d(1.0, 0.0);
+        gl.glVertex2d(1.0, -1.0);
+        gl.glTexCoord2d(1.0, 1.0);
+        gl.glVertex2d(1.0, 1.0);
+        gl.glTexCoord2d(0.0, 1.0);
+        gl.glVertex2d(-1.0, 1.0);
         if (game::mGameMode == game::GAMEMODE_ATTRACT || game::mGameMode == game::GAMEMODE_CREDITED) {
-            glTexCoord2d(0.0, 0.0);
-            glVertex2d(-1.0, -1.0);
-            glTexCoord2d(1.0, 0.0);
-            glVertex2d(1.0, -1.0);
-            glTexCoord2d(1.0, 1.0);
-            glVertex2d(1.0, 1.0);
-            glTexCoord2d(0.0, 1.0);
-            glVertex2d(-1.0, 1.0);
+            gl.glTexCoord2d(0.0, 0.0);
+            gl.glVertex2d(-1.0, -1.0);
+            gl.glTexCoord2d(1.0, 0.0);
+            gl.glVertex2d(1.0, -1.0);
+            gl.glTexCoord2d(1.0, 1.0);
+            gl.glVertex2d(1.0, 1.0);
+            gl.glTexCoord2d(0.0, 1.0);
+            gl.glVertex2d(-1.0, 1.0);
         }
-        glEnd();
+        gl.glEnd();
 
-        glBindTexture(GL_TEXTURE_2D, 0);
-        glDisable(GL_TEXTURE_2D);
+        gl.glBindTexture(GL_TEXTURE_2D, 0);
+        gl.glDisable(GL_TEXTURE_2D);
     }
 }
 

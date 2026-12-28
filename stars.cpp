@@ -1,9 +1,8 @@
+#include "GlFunctions.hpp"
 #include "game.hpp"
 #include "grid.hpp"
 #include "mathutils.hpp"
 #include "stars.hpp"
-
-#include <SDL3/SDL_opengl.h>
 
 stars::stars(const game& gameRef) : mGame(gameRef)
 {
@@ -69,14 +68,14 @@ void stars::draw()
         if (brightness <= 0.0f)
             return;
     */
-    glPointSize(4.0f);
+    gl.glPointSize(4.0f);
 
-    glBegin(GL_POINTS);
+    gl.glBegin(GL_POINTS);
 
     for (const auto& star : mStars) {
-        glColor4f(1.0f, 1.0f, 1.0f, (star.radius + 0.5f) * brightness * star.brightness * star.twinkle);
-        glVertex3d(star.pos.x, star.pos.y, star.pos.z);
+        gl.glColor4f(1.0f, 1.0f, 1.0f, (star.radius + 0.5f) * brightness * star.brightness * star.twinkle);
+        gl.glVertex3d(star.pos.x, star.pos.y, star.pos.z);
     }
 
-    glEnd();
+    gl.glEnd();
 }

@@ -1,8 +1,8 @@
+#include "GlFunctions.hpp"
 #include "texture.hpp"
 #include "lodepng.h"
 
 #include <SDL3/SDL.h>
-#include <SDL3/SDL_opengl.h>
 
 #include <string>
 
@@ -36,14 +36,14 @@ void texture::load(const char* filename)
         return;
     }
 
-    glGenTextures(1, &mTextureId);
-    glBindTexture(GL_TEXTURE_2D, mTextureId);
-    glTexImage2D(GL_TEXTURE_2D, 0, 4, mWidth, mHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, &image[0]);
+    gl.glGenTextures(1, &mTextureId);
+    gl.glBindTexture(GL_TEXTURE_2D, mTextureId);
+    gl.glTexImage2D(GL_TEXTURE_2D, 0, 4, mWidth, mHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, &image[0]);
 
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    gl.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    gl.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-    glBindTexture(GL_TEXTURE_2D, 0);
+    gl.glBindTexture(GL_TEXTURE_2D, 0);
 
     image.clear();
 }
@@ -51,46 +51,46 @@ void texture::load(const char* filename)
 void texture::draw(float x, float y, float width, float height)
 {
     // Glowy blending effect
-    glDisable(GL_DEPTH_TEST);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+    gl.glDisable(GL_DEPTH_TEST);
+    gl.glEnable(GL_BLEND);
+    gl.glBlendFunc(GL_SRC_ALPHA, GL_ONE);
 
     // Enable the texture for OpenGL
-    glEnable(GL_TEXTURE_2D);
-    glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+    gl.glEnable(GL_TEXTURE_2D);
+    gl.glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
 
-    glBindTexture(GL_TEXTURE_2D, mTextureId);
+    gl.glBindTexture(GL_TEXTURE_2D, mTextureId);
 
-    glColor4f(1, 1, 1, 1);
+    gl.glColor4f(1, 1, 1, 1);
 
-    glBegin(GL_QUADS);
-    glTexCoord2d(0, 1);
-    glVertex2d(x - (width / 2), y - (height / 2));
-    glTexCoord2d(1, 1);
-    glVertex2d(x + (width / 2), y - (height / 2));
-    glTexCoord2d(1, 0);
-    glVertex2d(x + (width / 2), y + (height / 2));
-    glTexCoord2d(0, 0);
-    glVertex2d(x - (width / 2), y + (height / 2));
-    glEnd();
+    gl.glBegin(GL_QUADS);
+    gl.glTexCoord2d(0, 1);
+    gl.glVertex2d(x - (width / 2), y - (height / 2));
+    gl.glTexCoord2d(1, 1);
+    gl.glVertex2d(x + (width / 2), y - (height / 2));
+    gl.glTexCoord2d(1, 0);
+    gl.glVertex2d(x + (width / 2), y + (height / 2));
+    gl.glTexCoord2d(0, 0);
+    gl.glVertex2d(x - (width / 2), y + (height / 2));
+    gl.glEnd();
 
-    glBindTexture(GL_TEXTURE_2D, 0);
+    gl.glBindTexture(GL_TEXTURE_2D, 0);
 
-    glDisable(GL_TEXTURE_2D);
+    gl.glDisable(GL_TEXTURE_2D);
 
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+    gl.glEnable(GL_BLEND);
+    gl.glBlendFunc(GL_SRC_ALPHA, GL_ONE);
 }
 
 void texture::bind()
 {
-    glEnable(GL_TEXTURE_2D);
-    glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
-    glBindTexture(GL_TEXTURE_2D, mTextureId);
+    gl.glEnable(GL_TEXTURE_2D);
+    gl.glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+    gl.glBindTexture(GL_TEXTURE_2D, mTextureId);
 }
 
 void texture::unbind()
 {
-    glBindTexture(GL_TEXTURE_2D, 0);
-    glDisable(GL_TEXTURE_2D);
+    gl.glBindTexture(GL_TEXTURE_2D, 0);
+    gl.glDisable(GL_TEXTURE_2D);
 }

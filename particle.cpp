@@ -1,3 +1,4 @@
+#include "GlFunctions.hpp"
 #include "attractor.hpp"
 #include "enemies.hpp"
 #include "entityblackhole.hpp"
@@ -10,8 +11,6 @@
 #include "scene.hpp"
 
 #include <cstdio>
-
-#include <SDL3/SDL_opengl.h>
 
 std::vector<particle::PARTICLE> particle::mParticles;
 std::size_t particle::mIndex = 0;
@@ -192,7 +191,7 @@ void particle::draw()
             }
 
             // TODO: split to buffers of 2, 3, 4.
-            glLineWidth(width);
+            gl.glLineWidth(width);
 
             // This is SO inefficient
             // I really should be doing all the particles in one GL_LINES block but the
@@ -200,32 +199,32 @@ void particle::draw()
             // glLineWidth() inside a GL_LINES block :-(
 
             // TODO: use vertex arrays
-            glBegin(GL_LINES);
+            gl.glBegin(GL_LINES);
 
             float aa = (a > 1.0f) ? 1.0f : a;
 
             for (int i = 0; (i < NUM_POS_STREAM_ITEMS - 1) && (aa > 0.0f); i++) {
-                // glColor4f(p->color.r, p->color.g, p->color.b, aa); // RGBA
+                // gl.glColor4f(p->color.r, p->color.g, p->color.b, aa); // RGBA
 
                 const Point3d& from = p.posStream[i];
                 const Point3d& to = p.posStream[i + 1];
 
-                glColor4f(p.color.r, p.color.g, p.color.b, aa); // RGBA
-                glVertex2d(from.x, from.y);
+                gl.glColor4f(p.color.r, p.color.g, p.color.b, aa); // RGBA
+                gl.glVertex2d(from.x, from.y);
                 aa -= 0.1f;
 
-                glColor4f(p.color.r, p.color.g, p.color.b, aa); // RGBA
+                gl.glColor4f(p.color.r, p.color.g, p.color.b, aa); // RGBA
 
                 if ((from.x == to.x) && (from.y == to.y)) {
-                    glVertex2d(to.x + 0.1f, to.y + 0.1f);
+                    gl.glVertex2d(to.x + 0.1f, to.y + 0.1f);
                 } else {
-                    glVertex2d(to.x, to.y);
+                    gl.glVertex2d(to.x, to.y);
                 }
 
                 aa -= 0.1f;
             }
 
-            glEnd();
+            gl.glEnd();
         }
     }
 }

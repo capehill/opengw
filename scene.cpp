@@ -1,3 +1,4 @@
+#include "GlFunctions.hpp"
 #include "defines.hpp"
 #include "font.hpp"
 #include "game.hpp"
@@ -6,8 +7,6 @@
 #include "players.hpp"
 #include "scene.hpp"
 #include "settings.hpp"
-
-#include <SDL3/SDL_opengl.h>
 
 #include <cmath>
 #include <cstdio>
@@ -101,76 +100,76 @@ void scene::draw(int pass)
     rainbowPen.a = 1;
     rainbowPen.lineRadius = 3;
 
-    glClearColor(0, 0, 0, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    gl.glClearColor(0, 0, 0, 1.0f);
+    gl.glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     {
-        glMatrixMode(GL_PROJECTION);
-        glPushMatrix();
-        glLoadIdentity();
+        gl.glMatrixMode(GL_PROJECTION);
+        gl.glPushMatrix();
+        gl.glLoadIdentity();
 
         const double top = 0.01 * tan(70.0 * std::numbers::pi / 360.0);
         const double right = top * mWidth / mHeight;
-        glFrustum(-right, right, -top, top, 0.01, 1000.0);
+        gl.glFrustum(-right, right, -top, top, 0.01, 1000.0);
 
-        glMatrixMode(GL_MODELVIEW);
-        glPushMatrix();
-        glLoadIdentity();
+        gl.glMatrixMode(GL_MODELVIEW);
+        gl.glPushMatrix();
+        gl.glLoadIdentity();
 
         // Glowy blending effect
-        glDisable(GL_DEPTH_TEST);
-        glEnable(GL_BLEND);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+        gl.glDisable(GL_DEPTH_TEST);
+        gl.glEnable(GL_BLEND);
+        gl.glBlendFunc(GL_SRC_ALPHA, GL_ONE);
 
         theGame->draw(pass);
 
-        glDisable(GL_BLEND);
+        gl.glDisable(GL_BLEND);
 
-        glPopMatrix();
+        gl.glPopMatrix();
 
-        glMatrixMode(GL_PROJECTION);
-        glPopMatrix();
+        gl.glMatrixMode(GL_PROJECTION);
+        gl.glPopMatrix();
     }
 
     if ((game::mGameMode == game::GAMEMODE_HIGHSCORES_CHECK) || (game::mGameMode == game::GAMEMODE_HIGHSCORES)) {
         float top = .8;
         float bottom = -.8;
 
-        glEnable(GL_BLEND);
+        gl.glEnable(GL_BLEND);
 
-        glColor4f(0, 0, 0, .5);
-        glBlendFunc(GL_DST_COLOR, GL_ONE_MINUS_SRC_ALPHA);
+        gl.glColor4f(0, 0, 0, .5);
+        gl.glBlendFunc(GL_DST_COLOR, GL_ONE_MINUS_SRC_ALPHA);
 
-        glBegin(GL_QUADS);
-        glVertex2d(-1.0, bottom);
-        glVertex2d(1.0, bottom);
-        glVertex2d(1.0, top);
-        glVertex2d(-1.0, top);
-        glEnd();
+        gl.glBegin(GL_QUADS);
+        gl.glVertex2d(-1.0, bottom);
+        gl.glVertex2d(1.0, bottom);
+        gl.glVertex2d(1.0, top);
+        gl.glVertex2d(-1.0, top);
+        gl.glEnd();
 
-        glColor4f(0, 1, 0, .1);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+        gl.glColor4f(0, 1, 0, .1);
+        gl.glBlendFunc(GL_SRC_ALPHA, GL_ONE);
 
-        glBegin(GL_QUADS);
-        glVertex2d(-1.0, bottom);
-        glVertex2d(1.0, bottom);
-        glVertex2d(1.0, top);
-        glVertex2d(-1.0, top);
-        glEnd();
+        gl.glBegin(GL_QUADS);
+        gl.glVertex2d(-1.0, bottom);
+        gl.glVertex2d(1.0, bottom);
+        gl.glVertex2d(1.0, top);
+        gl.glVertex2d(-1.0, top);
+        gl.glEnd();
 
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+        gl.glBlendFunc(GL_SRC_ALPHA, GL_ONE);
 
         if (pass == RENDERPASS_PRIMARY) {
-            glLineWidth(6);
+            gl.glLineWidth(6);
 
-            glColor4f(0, 1, 0, .6);
+            gl.glColor4f(0, 1, 0, .6);
 
-            glBegin(GL_LINES);
-            glVertex2d(1.0, top + .005);
-            glVertex2d(-1.0, top + .005);
-            glVertex2d(-1.0, bottom - .005);
-            glVertex2d(1.0, bottom - .005);
-            glEnd();
+            gl.glBegin(GL_LINES);
+            gl.glVertex2d(1.0, top + .005);
+            gl.glVertex2d(-1.0, top + .005);
+            gl.glVertex2d(-1.0, bottom - .005);
+            gl.glVertex2d(1.0, bottom - .005);
+            gl.glEnd();
         }
     } else if ((game::mGameMode == game::GAMEMODE_ATTRACT) || (game::mGameMode == game::GAMEMODE_CREDITED)
                /*|| (game::mGameMode == game::GAMEMODE_HIGHSCORES)*/) {
@@ -179,26 +178,26 @@ void scene::draw(int pass)
         //        float top = 1;
         //        float bottom = -1;
 
-        glEnable(GL_BLEND);
+        gl.glEnable(GL_BLEND);
 
-        glColor4f(0, .1, 0, .9);
-        glBlendFunc(GL_DST_COLOR, GL_ONE_MINUS_SRC_ALPHA);
+        gl.glColor4f(0, .1, 0, .9);
+        gl.glBlendFunc(GL_DST_COLOR, GL_ONE_MINUS_SRC_ALPHA);
 
-        glBegin(GL_QUADS);
-        glVertex2d(-1.0, bottom);
-        glVertex2d(1.0, bottom);
-        glVertex2d(1.0, top);
-        glVertex2d(-1.0, top);
-        glEnd();
+        gl.glBegin(GL_QUADS);
+        gl.glVertex2d(-1.0, bottom);
+        gl.glVertex2d(1.0, bottom);
+        gl.glVertex2d(1.0, top);
+        gl.glVertex2d(-1.0, top);
+        gl.glEnd();
 
-        glColor4f(0, 1, 0, .1);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+        gl.glColor4f(0, 1, 0, .1);
+        gl.glBlendFunc(GL_SRC_ALPHA, GL_ONE);
 
         if (pass == RENDERPASS_PRIMARY) {
 
-            glLineWidth(6);
+            gl.glLineWidth(6);
 
-            glColor4f(.1, 1, .1, .4);
+            gl.glColor4f(.1, 1, .1, .4);
 
             if (!mTextureMarquee.mLoaded)
                 mTextureMarquee.load("images/marquee.png");
@@ -206,40 +205,40 @@ void scene::draw(int pass)
             // Draw the marquee
             if (!mShowHighScores) {
                 // Glowy blending effect
-                glDisable(GL_DEPTH_TEST);
-                glEnable(GL_BLEND);
-                glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+                gl.glDisable(GL_DEPTH_TEST);
+                gl.glEnable(GL_BLEND);
+                gl.glBlendFunc(GL_SRC_ALPHA, GL_ONE);
 
                 // Enable the texture for OpenGL.
-                glEnable(GL_TEXTURE_2D);
-                glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_DECAL);
+                gl.glEnable(GL_TEXTURE_2D);
+                gl.glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_DECAL);
 
                 mTextureMarquee.bind();
 
-                glColor4f(1, 1, 1, 1);
+                gl.glColor4f(1, 1, 1, 1);
 
                 float x = 0;
                 float y = 0;
                 float width = 2;
                 float height = 2 / 0.5625;
 
-                glBegin(GL_QUADS);
-                glTexCoord2d(0, 1);
-                glVertex2d(x - (width / 2), y - (height / 2));
-                glTexCoord2d(1, 1);
-                glVertex2d(x + (width / 2), y - (height / 2));
-                glTexCoord2d(1, 0);
-                glVertex2d(x + (width / 2), y + (height / 2));
-                glTexCoord2d(0, 0);
-                glVertex2d(x - (width / 2), y + (height / 2));
-                glEnd();
+                gl.glBegin(GL_QUADS);
+                gl.glTexCoord2d(0, 1);
+                gl.glVertex2d(x - (width / 2), y - (height / 2));
+                gl.glTexCoord2d(1, 1);
+                gl.glVertex2d(x + (width / 2), y - (height / 2));
+                gl.glTexCoord2d(1, 0);
+                gl.glVertex2d(x + (width / 2), y + (height / 2));
+                gl.glTexCoord2d(0, 0);
+                gl.glVertex2d(x - (width / 2), y + (height / 2));
+                gl.glEnd();
 
                 mTextureMarquee.unbind();
 
-                glDisable(GL_TEXTURE_2D);
+                gl.glDisable(GL_TEXTURE_2D);
 
-                glEnable(GL_BLEND);
-                glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+                gl.glEnable(GL_BLEND);
+                gl.glBlendFunc(GL_SRC_ALPHA, GL_ONE);
             }
         }
     }
@@ -248,12 +247,12 @@ void scene::draw(int pass)
         enable2D();
 
         // Glowy blending effect
-        glDisable(GL_DEPTH_TEST);
-        glEnable(GL_BLEND);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+        gl.glDisable(GL_DEPTH_TEST);
+        gl.glEnable(GL_BLEND);
+        gl.glBlendFunc(GL_SRC_ALPHA, GL_ONE);
 
-        glEnable(GL_LINE_SMOOTH);
-        glEnable(GL_MULTISAMPLE);
+        gl.glEnable(GL_LINE_SMOOTH);
+        gl.glEnable(GL_MULTISAMPLE);
 
         if ((game::mGameMode != game::GAMEMODE_HIGHSCORES) && (game::mGameMode != game::GAMEMODE_CHOOSE_GAMETYPE))
             drawScores();
@@ -367,8 +366,8 @@ void scene::draw(int pass)
             drawNumBombs();
         }
 
-        glDisable(GL_MULTISAMPLE);
-        glDisable(GL_LINE_SMOOTH);
+        gl.glDisable(GL_MULTISAMPLE);
+        gl.glDisable(GL_LINE_SMOOTH);
 
         disable2D();
     }
@@ -553,25 +552,25 @@ void scene::enable2D()
     vPort[2] = 0;
     vPort[3] = VIRTUAL_SCREEN_WIDTH;
 
-    glMatrixMode(GL_PROJECTION);
-    glPushMatrix();
-    glLoadIdentity();
+    gl.glMatrixMode(GL_PROJECTION);
+    gl.glPushMatrix();
+    gl.glLoadIdentity();
 
-    glOrtho(vPort[0], vPort[0] + vPort[2], vPort[1] + vPort[3], vPort[1], -1, 1);
+    gl.glOrtho(vPort[0], vPort[0] + vPort[2], vPort[1] + vPort[3], vPort[1], -1, 1);
 
-    glViewport(0, 0, mWidth, mHeight);
+    gl.glViewport(0, 0, mWidth, mHeight);
 
-    glMatrixMode(GL_MODELVIEW);
-    glPushMatrix();
-    glLoadIdentity();
+    gl.glMatrixMode(GL_MODELVIEW);
+    gl.glPushMatrix();
+    gl.glLoadIdentity();
 }
 
 void scene::disable2D()
 {
-    glMatrixMode(GL_PROJECTION);
-    glPopMatrix();
-    glMatrixMode(GL_MODELVIEW);
-    glPopMatrix();
+    gl.glMatrixMode(GL_PROJECTION);
+    gl.glPopMatrix();
+    gl.glMatrixMode(GL_MODELVIEW);
+    gl.glPopMatrix();
 }
 
 void scene::showHighScores()

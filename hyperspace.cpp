@@ -1,9 +1,8 @@
+#include "GlFunctions.hpp"
 #include "hyperspace.hpp"
 #include "camera.hpp"
 #include "game.hpp"
 #include "mathutils.hpp"
-
-#include <SDL3/SDL_opengl.h>
 
 extern Point3d cameraPos;
 
@@ -48,19 +47,19 @@ void hyperspace::run()
 void hyperspace::draw()
 {
 
-    glEnable(GL_POINT_SMOOTH);
-    glPointSize(4);
-    glColor4f(1, 1, 1, 1);
+    gl.glEnable(GL_POINT_SMOOTH);
+    gl.glPointSize(4);
+    gl.glColor4f(1, 1, 1, 1);
 
-    glBegin(GL_LINES);
+    gl.glBegin(GL_LINES);
 
     for (int i = 0; i < NUM_HS_STARS; i++) {
-        //        glColor4f(mStars[i].color.r, mStars[i].color.g, mStars[i].color.b, mCurrentBrightness * 1);
-        glColor4f(1, 1, 1, .5 * mCurrentBrightness);
+        //        gl.glColor4f(mStars[i].color.r, mStars[i].color.g, mStars[i].color.b, mCurrentBrightness * 1);
+        gl.glColor4f(1, 1, 1, .5 * mCurrentBrightness);
 
-        glVertex3d(mStars[i].lastPos.x + theGame->mCamera->mCurrentPos.x, mStars[i].lastPos.y + theGame->mCamera->mCurrentPos.y, mStars[i].lastPos.z + theGame->mCamera->mCurrentPos.z);
-        glVertex3d(mStars[i].pos.x + theGame->mCamera->mCurrentPos.x, mStars[i].pos.y + theGame->mCamera->mCurrentPos.y, mStars[i].pos.z + theGame->mCamera->mCurrentPos.z);
+        gl.glVertex3d(mStars[i].lastPos.x + theGame->mCamera->mCurrentPos.x, mStars[i].lastPos.y + theGame->mCamera->mCurrentPos.y, mStars[i].lastPos.z + theGame->mCamera->mCurrentPos.z);
+        gl.glVertex3d(mStars[i].pos.x + theGame->mCamera->mCurrentPos.x, mStars[i].pos.y + theGame->mCamera->mCurrentPos.y, mStars[i].pos.z + theGame->mCamera->mCurrentPos.z);
     }
 
-    glEnd();
+    gl.glEnd();
 }

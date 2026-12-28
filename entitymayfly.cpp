@@ -1,9 +1,8 @@
+#include "GlFunctions.hpp"
 #include "entitymayfly.hpp"
 #include "game.hpp"
 #include "players.hpp"
 #include "scene.hpp"
-
-#include <SDL3/SDL_opengl.h>
 
 entityMayfly::entityMayfly()
     : entity()
@@ -71,8 +70,8 @@ void entityMayfly::draw()
 
             // *********************************************
 
-            glLineWidth(pen.lineRadius * .3);
-            glBegin(GL_LINES);
+            gl.glLineWidth(pen.lineRadius * .3);
+            gl.glBegin(GL_LINES);
 
             progress = 1 - progress;
 
@@ -134,7 +133,7 @@ void entityMayfly::draw()
             mModel.Scale(scale);
             mModel.Translate(trans);
 
-            glEnd();
+            gl.glEnd();
         }
 
         mModel.draw(pen);

@@ -1,10 +1,9 @@
+#include "GlFunctions.hpp"
 #include "attractor.hpp"
 #include "bomb.hpp"
 #include "defines.hpp"
 #include "enemies.hpp"
 #include "game.hpp"
-
-#include <SDL3/SDL_opengl.h>
 
 bomb::bomb(void)
 {
@@ -64,9 +63,9 @@ void bomb::draw()
                 ring.pen.a = 1;
             }
 
-            glLineWidth(ring.pen.lineRadius);
-            glColor4f(ring.pen.r, ring.pen.g, ring.pen.b, ring.pen.a);
-            glBegin(GL_LINES);
+            gl.glLineWidth(ring.pen.lineRadius);
+            gl.glColor4f(ring.pen.r, ring.pen.g, ring.pen.b, ring.pen.a);
+            gl.glBegin(GL_LINES);
 
             for (float a = 0; a < 360; a += .5) {
                 float angle = mathutils::DegreesToRads(a);
@@ -80,11 +79,11 @@ void bomb::draw()
                 from += ring.pos;
                 to += ring.pos;
 
-                glVertex3d(from.x, from.y, 0);
-                glVertex3d(to.x, to.y, 0);
+                gl.glVertex3d(from.x, from.y, 0);
+                gl.glVertex3d(to.x, to.y, 0);
             }
 
-            glEnd();
+            gl.glEnd();
         }
     }
 }

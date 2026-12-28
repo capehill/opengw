@@ -1,3 +1,4 @@
+#include "GlFunctions.hpp"
 #include "defines.hpp"
 #include "entity.hpp"
 #include "enemies.hpp"
@@ -19,8 +20,6 @@
 #include "grid.hpp"
 #include "particle.hpp"
 #include "players.hpp"
-
-#include <SDL3/SDL_opengl.h>
 
 entity::entity()
     : mType(ENTITY_TYPE_UNDEF)
@@ -99,8 +98,8 @@ void entity::draw()
 
             // *********************************************
 
-            glLineWidth(pen.lineRadius * .3);
-            glBegin(GL_LINES);
+            gl.glLineWidth(pen.lineRadius * .3);
+            gl.glBegin(GL_LINES);
 
             progress = 1 - progress;
 
@@ -162,7 +161,7 @@ void entity::draw()
             mModel.Scale(scale);
             mModel.Translate(trans);
 
-            glEnd();
+            gl.glEnd();
         }
 
         mModel.draw(pen);

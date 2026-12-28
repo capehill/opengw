@@ -4,6 +4,7 @@
 // Greatly expanded upon (added attractors, non-rectangular grids, etc) by Peter Hirschberg
 //
 
+#include "GlFunctions.hpp"
 #include "attractor.hpp"
 #include "game.hpp"
 #include "grid.hpp"
@@ -14,8 +15,6 @@
 
 #include <cstdio>
 #include <vector>
-
-#include <SDL3/SDL_opengl.h>
 
 // The Grid
 // GW is 33w x 22h
@@ -279,7 +278,7 @@ void grid::draw()
 
     prof1.start();
 
-    glLineWidth(5.0f);
+    gl.glLineWidth(5.0f);
 
     std::size_t vertex = 0;
 
@@ -326,52 +325,52 @@ void grid::draw()
     prof1.stop();
     prof2.start();
 
-    glEnableClientState(GL_VERTEX_ARRAY);
-    glEnableClientState(GL_COLOR_ARRAY);
+    gl.glEnableClientState(GL_VERTEX_ARRAY);
+    gl.glEnableClientState(GL_COLOR_ARRAY);
 
     // Draw lines
-    glVertexPointer(2, GL_FLOAT, sizeof(Vertex), gridVertices.data());
-    glColorPointer(4, GL_FLOAT, sizeof(Vertex), ((char*)gridVertices.data() + 2 * sizeof(GLfloat)));
-    glDrawElements(GL_LINES, gridElements.size(), GL_UNSIGNED_SHORT, gridElements.data());
+    gl.glVertexPointer(2, GL_FLOAT, sizeof(Vertex), gridVertices.data());
+    gl.glColorPointer(4, GL_FLOAT, sizeof(Vertex), ((char*)gridVertices.data() + 2 * sizeof(GLfloat)));
+    gl.glDrawElements(GL_LINES, gridElements.size(), GL_UNSIGNED_SHORT, gridElements.data());
 
-    glDisableClientState(GL_COLOR_ARRAY);
-    glDisableClientState(GL_VERTEX_ARRAY);
+    gl.glDisableClientState(GL_COLOR_ARRAY);
+    gl.glDisableClientState(GL_VERTEX_ARRAY);
 
     prof2.stop();
 
     // Grid outline
 
-    glColor4f(1.0f, 1.0f, 1.0f, 1.0f); // RGBA
+    gl.glColor4f(1.0f, 1.0f, 1.0f, 1.0f); // RGBA
 
-    glLineWidth(4.0f);
+    gl.glLineWidth(4.0f);
 
-    glBegin(GL_LINE_LOOP);
+    gl.glBegin(GL_LINE_LOOP);
 
-    glVertex3f(0.0f, 0.0f, 0.0f);
-    glVertex3f(grid::resolution_x - 1, 0.0f, 0.0f);
-    glVertex3f(grid::resolution_x - 1, grid::resolution_y - 1, 0.0f);
-    glVertex3f(0.0f, grid::resolution_y - 1, 0.0f);
+    gl.glVertex3f(0.0f, 0.0f, 0.0f);
+    gl.glVertex3f(grid::resolution_x - 1, 0.0f, 0.0f);
+    gl.glVertex3f(grid::resolution_x - 1, grid::resolution_y - 1, 0.0f);
+    gl.glVertex3f(0.0f, grid::resolution_y - 1, 0.0f);
 
-    glEnd();
+    gl.glEnd();
 
     // If the brightness has been lowered, cover the grid with a semi transparent scrim
     // since all our grid colors are locked.
 
     if (brightness < 0.99f) {
-        glColor4f(0.0f, 0.0f, 0.0f, 1 - brightness);
+        gl.glColor4f(0.0f, 0.0f, 0.0f, 1 - brightness);
 
-        glBlendFunc(GL_DST_COLOR, GL_ONE_MINUS_SRC_ALPHA);
+        gl.glBlendFunc(GL_DST_COLOR, GL_ONE_MINUS_SRC_ALPHA);
 
-        glBegin(GL_QUADS);
+        gl.glBegin(GL_QUADS);
 
-        glVertex3f(-10.0f, -10.0f, 0.0f);
-        glVertex3f(grid::resolution_x + 10, -10.0f, 0.0f);
-        glVertex3f(grid::resolution_x + 10, grid::resolution_y + 10, 0.0f);
-        glVertex3f(-10.0f, grid::resolution_y + 10, 0.0f);
+        gl.glVertex3f(-10.0f, -10.0f, 0.0f);
+        gl.glVertex3f(grid::resolution_x + 10, -10.0f, 0.0f);
+        gl.glVertex3f(grid::resolution_x + 10, grid::resolution_y + 10, 0.0f);
+        gl.glVertex3f(-10.0f, grid::resolution_y + 10, 0.0f);
 
-        glEnd();
+        gl.glEnd();
 
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+        gl.glBlendFunc(GL_SRC_ALPHA, GL_ONE);
     }
 }
 
