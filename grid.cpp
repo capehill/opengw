@@ -8,11 +8,11 @@
 #include "attractor.hpp"
 #include "game.hpp"
 #include "grid.hpp"
-#include "mathutils.hpp"
 #include "point3d.hpp"
 #include "profiler.hpp"
 #include "settings.hpp"
 
+#include <cmath>
 #include <cstdio>
 #include <vector>
 
@@ -69,31 +69,25 @@ void grid::run()
             const int xend = grid::resolution_x - 2;
             const int yend = grid::resolution_y - 2;
 
-            const Point3d& apoint = att.pos;
-
             const float arSquared = att.radius * att.radius;
+
+            const float strength = att.strength * .005f;
+            const float ax = att.pos.x;
+            const float ay = att.pos.y;
 
             for (int y = ystart; y <= yend; ++y) {
                 GridPoint* p = &mGrid[y * grid::resolution_x];
 
                 for (int x = xstart; x <= xend; ++x) {
-                    // Point3d gpoint = (gridxy(x,y).pos + gridxy(x,y).center) * .5;
                     p++;
-                    const Point3d& gpoint = p->pos;
+                    const float dx = p->pos.x - ax;
+                    const float dy = p->pos.y - ay;
+                    const float distanceSquared = dx * dx + dy * dy;
 
-                    const float distance = mathutils::calculate2dDistanceSquared(gpoint, apoint);
-
-                    if (distance < arSquared && distance > 0.0f) {
-                        // distance = (distance*distance); // Simulate gravity with distance squared
-
-                        const float angle = mathutils::calculate2dAngle(gpoint, apoint);
-                        const float strength = att.strength;
-
-                        const Point3d gravityVector(-distance * strength, 0.0f, 0.0f);
-                        const Point3d g = mathutils::rotate2dPoint(gravityVector, angle);
-
-                        p->vel.x += g.x * .005f;
-                        p->vel.y += g.y * .005f;
+                    if (distanceSquared < arSquared && distanceSquared > 0.0f) {
+                        const float force = sqrtf(distanceSquared) * strength;
+                        p->vel.x += dx * force;
+                        p->vel.y += dy * force;
                     }
                 }
             }
